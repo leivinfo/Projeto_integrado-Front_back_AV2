@@ -22,9 +22,10 @@ let cursos = [
 
 
 
-const gerarId = (lista) => (lista.length > 0 ? lista[lista.lenght -1].id +1 : 1)
+const gerarId = (lista) => (lista.length > 0 ? lista[lista.length -1].id +1 : 1)
 
 //Rota raiz
+
 app.get('/', (req, res) =>{
     res.json({mensagem: 'API rodando!'});
 });
@@ -39,7 +40,7 @@ app.post('/professores', (req, res) => {
         return res.status(400).json({ erro: 'Nome e especialidade são obrigatórios'})
     }
 
-    const novoProfessor = {id: gerarId(professores), nome, especialidade};
+    const novoProfessor = {id: gerarId(professores), nome, area};
     professores.push(novoProfessor);
     res.status(201).json(novoProfessor);
 });
@@ -48,7 +49,7 @@ app.post('/professores', (req, res) => {
 
 app.get('/cursos', (req, res) =>{
     //retorna o curso trazendo o professor vinculado
-    const cursoDetalhados = cursos.map(curso => ({
+    const cursosDetalhados = cursos.map(curso => ({
         ...curso, professor: professores.find(p => p.id === curso.professorId) || null
     }));
     res.json(cursosDetalhados);
@@ -57,7 +58,7 @@ app.get('/cursos', (req, res) =>{
 app.post('/cursos', (req, res) =>{
     const {nome, duracao, professorId} = req.body;
 
-    if (!titulo || !professorId) {
+    if (!nome || !professorId) {
         return res.status(400).json({ erro: 'Nome e ID do professor são obrigatórios'})
     }
 
@@ -81,7 +82,7 @@ app.post('/cursos', (req, res) =>{
 //rota alunos
 app.get('/alunos', (req, res) => {
     const alunosDetalhados = alunos.map(aluno =>{
-        const curso = curso.find(c => c.id === aluno.cursoId) || null;
+        const curso = cursos.find(c => c.id === aluno.cursoId) || null;
         const professor = curso ? professores.find(p => p.id === curso.professorId) || null : null;
 
         return { ...aluno,
@@ -92,14 +93,14 @@ app.get('/alunos', (req, res) => {
 })
 
 app.post('/alunos', (req, res) =>{
-    const { nome, email, cursoId} = req.body
+    const { nome, cursoId} = req.body;
 
     if (!nome || !cursoId) {
         return res.status(400). json({ erro: 'Nome e Curso são obrigatórios'});
     }
 
     //valida se o cursoId exite
-    const cursoExiste = curso.some(c => c.id === Number(cursoId));
+    const cursoExiste = cursos.some(c => c.id === Number(cursoId));
     if (!cursoExiste) {
         return res.status(404).json({erro: 'Curso informado não existe'});
     }
@@ -133,5 +134,5 @@ app.get('/alunos/:id', (req, res) => {
 
 
 app.listen(PORT, () =>{
-    console.log(`Serivdor rodando em http://localhost:{PORT}`);
+    console.log(`Serivdor rodando em http://localhost:${PORT}`);
 });
