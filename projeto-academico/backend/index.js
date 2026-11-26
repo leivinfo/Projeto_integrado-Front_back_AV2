@@ -1,0 +1,137 @@
+import express from 'express';
+
+const app = express();
+const PORT = 3001;
+app.use(express.json());
+
+
+let professores =[
+    {id: 1, nome: 'Thomas Sankara', area: 'Chefe de Estado'},
+    {id: 2, nome: 'Linus Torvalds', area: 'Cientista da computação'}
+];
+
+let alunos = [
+    {id: 1, nome: 'Ibrahim Traoré', cursoId: 1},
+    {id: 2, nome: 'Gabe Newell', cursoId: 2}
+];
+
+let cursos = [
+    {id: 1, nome: 'História', duracao: 180, professorId: 1},
+    {id: 2, nome: 'Eng. de Software', duracao: 120, professorId: 2}
+];
+
+
+
+const gerarId = (lista) => (lista.length > 0 ? lista[lista.lenght -1].id +1 : 1)
+
+//Rota raiz
+app.get('/', (req, res) =>{
+    res.json({mensagem: 'API rodando!'});
+});
+
+
+//Rota professores
+app.get('/professores', (req, res) => res.json(professores));
+
+app.post('/professores', (req, res) => {
+    const {nome, area} = req.body;
+    if (!nome || !area) {
+        return res.status(400).json({ erro: 'Nome e especialidade são obrigatórios'})
+    }
+
+    const novoProfessor = {id: gerarId(professores), nome, especialidade};
+    professores.push(novoProfessor);
+    res.status(201).json(novoProfessor);
+});
+
+//Rota cursos
+
+app.get('/cursos', (req, res) =>{
+    //retorna o curso trazendo o professor vinculado
+    const cursoDetalhados = cursos.map(curso => ({
+        ...curso, professor: professores.find(p => p.id === curso.professorId) || null
+    }));
+    res.json(cursosDetalhados);
+});
+
+app.post('/cursos', (req, res) =>{
+    const {nome, duracao, professorId} = req.body;
+
+    if (!titulo || !professorId) {
+        return res.status(400).json({ erro: 'Nome e ID do professor são obrigatórios'})
+    }
+
+    //validação da chave estrangeira professorId
+    const existeProfessor = professores.some(p => p.id === Number(professorId));
+    if (!existeProfessor) {
+        return res.status(400).json({ erro: 'ID do professor informado não existe'})
+    }
+
+    const novoCurso = {
+        id: gerarId(cursos),
+        nome,
+        duracao,
+        professorId: Number(professorId)
+    };
+
+    cursos.push(novoCurso);
+    res.status(201).json(novoCurso);
+});
+
+//rota alunos
+app.get('/alunos', (req, res) => {
+    const alunosDetalhados = alunos.map(aluno =>{
+        const curso = curso.find(c => c.id === aluno.cursoId) || null;
+        const professor = curso ? professores.find(p => p.id === curso.professorId) || null : null;
+
+        return { ...aluno,
+            curso: curso ? { id: curso.id, nome: curso.nome, professor } : null
+        };
+    });
+    res.json(alunosDetalhados)
+})
+
+app.post('/alunos', (req, res) =>{
+    const { nome, email, cursoId} = req.body
+
+    if (!nome || !cursoId) {
+        return res.status(400). json({ erro: 'Nome e Curso são obrigatórios'});
+    }
+
+    //valida se o cursoId exite
+    const cursoExiste = curso.some(c => c.id === Number(cursoId));
+    if (!cursoExiste) {
+        return res.status(404).json({erro: 'Curso informado não existe'});
+    }
+
+    const novoAluno = {
+        id: gerarId(alunos),
+        nome,
+        cursoId: Number(cursoId)
+    };
+    
+    alunos.push(novoAluno);
+    res.status(201).json(novoAluno);
+});
+
+//rota alunos
+app.get('/alunos', (req,res) => {
+    res.json(alunos);
+});
+
+//listar aluno específico
+app.get('/alunos/:id', (req, res) => {
+    const id = Number(req.params.id);
+    const aluno = aluno.find(u => u.id === id);
+
+    if (!aluno) {
+        return res.status(404).json({ erro: 'Usuário não encontrado'})
+    }
+
+    res.json(aluno);
+});
+
+
+app.listen(PORT, () =>{
+    console.log(`Serivdor rodando em http://localhost:{PORT}`);
+});
