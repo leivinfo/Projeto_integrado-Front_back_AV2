@@ -90,7 +90,7 @@ app.get('/alunos', (req, res) => {
         };
     });
     res.json(alunosDetalhados)
-})
+});
 
 app.post('/alunos', (req, res) =>{
     const { nome, cursoId} = req.body;
@@ -115,15 +115,59 @@ app.post('/alunos', (req, res) =>{
     res.status(201).json(novoAluno);
 });
 
+
+app.delete('/alunos/:id', (req, res) => {
+    const id = Number(req.params.id);
+    //Procurar index do usuário
+    const index = alunos.findIndex(aluno => aluno.id === id);
+    // retorna -1 se não encontrar
+    if (index === -1) {
+        return res.status(404).json({mensagem: 'Usuário não encontrado'})
+    }
+
+    //remove 1 elemento do array a partir do index encontrado
+    alunos.splice(index, 1);
+
+    
+    return res.status(200).json({
+        mensagem: `Aluno de ID ${id} removido com sucesso.`,
+        listaAlunos : alunos
+    });
+});
+
+app.put('/alunos/:id', (req, res) =>{
+    const id = Number(req.params.id);
+
+    const index = alunos.findIndex(aluno => aluno.id === id);
+    
+    if (index === -1) {
+        return res.status(404).json({mensagem: 'Usuário não encontrado'})
+    }
+
+    //atualiza o item da lista no index econtrado
+    alunos[index] = {
+        ...alunos[index], //mantem os dados antigos
+        ...req.body, //Sobrescreve os dados
+        id //Não permite alterar o id
+    }
+
+    return res.status(200).json({
+        mensagem: 'Aluno atualizado com sucesso!',
+        aluno: alunos[index]
+    });
+});
+
+/*
 //rota alunos
 app.get('/alunos', (req,res) => {
     res.json(alunos);
 });
+*/
 
 //listar aluno específico
 app.get('/alunos/:id', (req, res) => {
     const id = Number(req.params.id);
-    const aluno = aluno.find(u => u.id === id);
+    const aluno = alunos.find(u => u.id === id);
 
     if (!aluno) {
         return res.status(404).json({ erro: 'Usuário não encontrado'})

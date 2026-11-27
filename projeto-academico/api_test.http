@@ -11,7 +11,7 @@ Content-Type: application/json
 }
 
 ### Alunos (GET)
-http://localhost:3001/alunos
+http://localhost:3001/alunos/2
 
 ### Alunos (POST)
 POST http://localhost:3001/alunos
@@ -19,7 +19,19 @@ Content-Type: application/json
 
 {
     "nome": "João",
-    "cursoId": 3
+    "cursoId": 1
+}
+
+### Alunos (DELETE)
+DELETE http://localhost:3001/alunos/3
+
+### Alunos (PUT)
+PUT http://localhost:3001/alunos/3
+Content-Type: application/json
+
+{
+    "nome": "Claudio",
+    "cursoId": 2
 }
 
 ### Listar cursos (GET)
