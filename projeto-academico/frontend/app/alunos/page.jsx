@@ -2,7 +2,6 @@
 
 import {useState, useEffect} from 'react'
 import AlunoCard from '@/components/AlunoCard';
-import ProfessorCard from "@components/ProfessorCard";
 
 const API = "https://opulent-space-halibut-69qvgwv6474w34gp9-3001.app.github.dev";
 
@@ -121,7 +120,8 @@ export default function AlunosPage() {
             />
             
             <button onClick = {adicionarAluno}>Adicionar aluno</button>
-
+            <hr />
+            
             {alunos.map((aluno) =>(
                 <AlunoCard 
                 key={aluno.id}
