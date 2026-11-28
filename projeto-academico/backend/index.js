@@ -155,7 +155,7 @@ app.put('/alunos/:id', (req, res) =>{
         return res.status(400).json({erro: 'Nome e Curso são obrigatorios'});
     }
 
-    if (!curso.some(c => c.id === Number(cursoId))) {
+    if (!cursos.some(c => c.id === Number(cursoId))) {
         return res.status(404).json({erro: 'Curso informado não existe'})
     }
 
