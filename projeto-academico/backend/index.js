@@ -1,8 +1,12 @@
 import express from 'express';
+import cors from 'cors';
 
 const app = express();
-const PORT = 3001;
+app.use(cors())
 app.use(express.json());
+
+const PORT = 3001;
+
 
 
 let professores =[
@@ -136,20 +140,27 @@ app.delete('/alunos/:id', (req, res) => {
 });
 
 app.put('/alunos/:id', (req, res) =>{
-    const id = Number(req.params.id);
 
+    const id = Number(req.params.id);
     const index = alunos.findIndex(aluno => aluno.id === id);
     
     if (index === -1) {
         return res.status(404).json({mensagem: 'Usuário não encontrado'})
     }
 
-    //atualiza o item da lista no index econtrado
-    alunos[index] = {
-        ...alunos[index], //mantem os dados antigos
-        ...req.body, //Sobrescreve os dados
-        id //Não permite alterar o id
+    //valida se o body tem alguma informação, caso contrario retorna erro, impedindo que inputs vazios sejam gravados
+    const {nome, cursoId} = req.body;
+
+    if (!nome || !cursoId){
+        return res.status(400).json({erro: 'Nome e Curso são obrigatorios'});
     }
+
+    if (!curso.some(c => c.id === Number(cursoId))) {
+        return res.status(404).json({erro: 'Curso informado não existe'})
+    }
+
+    //atualiza o item da lista no index econtrado
+    alunos[index] = {id, nome, cursoId: Number(cursoId)};
 
     return res.status(200).json({
         mensagem: 'Aluno atualizado com sucesso!',

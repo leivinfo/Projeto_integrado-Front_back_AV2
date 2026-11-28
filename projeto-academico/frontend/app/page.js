@@ -9,11 +9,11 @@ export default function Home() {
       </div>
 
       <div>
-        <Link href="/alunos"><h2 className="text-center">Ver Professores</h2></Link>
+        <Link href="/professores"><h2 className="text-center">Ver Professores</h2></Link>
       </div>
 
       <div>        
-        <Link href="/professores"><h2 className="text-center">Ver Alunos</h2></Link>
+        <Link href="/alunos"><h2 className="text-center">Ver Alunos</h2></Link>
       </div>
     </main>
   );

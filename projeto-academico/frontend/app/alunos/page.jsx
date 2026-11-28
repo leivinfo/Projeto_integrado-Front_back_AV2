@@ -2,7 +2,9 @@
 
 import {useState, useEffect} from 'react'
 import AlunoCard from '@/components/AlunoCard';
-import { SERVER_PROPS_EXPORT_ERROR } from 'next/dist/lib/constants';
+import ProfessorCard from "@components/ProfessorCard";
+
+const API = "https://opulent-space-halibut-69qvgwv6474w34gp9-3001.app.github.dev";
 
 export default function AlunosPage() {
     const [alunos, setAlunos] = useState([]); //armazena a lista em alunos e set atualiza a lista.
@@ -12,7 +14,7 @@ export default function AlunosPage() {
     const [cursoId, setCursoId] = useState("");
     
     async function buscarAlunos() {
-        const resposta = await fetch("http://localhost:3001/alunos");
+        const resposta = await fetch(`${API}/alunos`);
         if (!resposta.ok) {
             throw new Error("Nao foi possivel buscar os alunos.")
         }
@@ -38,9 +40,9 @@ export default function AlunosPage() {
     // POST
     async function adicionarAluno() {
         try {
-            const resposta = await fetch("hettp://localhost:3001/alunos", {
+            const resposta = await fetch(`${API}/alunos`, {
                 method: "POST",
-                headers: {"Content-Type": "aplication/json"},
+                headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({nome, cursoId: Number(cursoId)}),
             })
             if (!resposta.ok) {
@@ -58,9 +60,9 @@ export default function AlunosPage() {
     // PUT
     async function editarAluno(id) {
         try {
-            const resposta = await fetch(`hettp://localhost:3001/alunos/${id}`, {
+            const resposta = await fetch(`${API}/alunos/${id}`, {
                 method: "PUT",
-                headers: {"Content-Type": "aplication/json"},
+                headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({nome, cursoId: Number(cursoId)}),
             });
 
@@ -79,7 +81,7 @@ export default function AlunosPage() {
     // NOVO: DELETE
     async function excluirAluno(id) {
         try {
-            const resposta = await fetch(`http://localhost:3001/alunos/${id}`, {
+            const resposta = await fetch(`${API}/alunos/${id}`, {
                 method: "DELETE",
             });
 
@@ -108,7 +110,7 @@ export default function AlunosPage() {
 
             <input
                 value = {nome}
-                onChange={(e) = setNome(e.target.value)}
+                onChange = {(e) => setNome(e.target.value)}
                 placeholder = "Nome"
             />
             
@@ -118,10 +120,15 @@ export default function AlunosPage() {
                 placeholder = "ID do curso"
             />
             
-            <button onClick = {adicionaAluno}>Adicionar aluno</button>
+            <button onClick = {adicionarAluno}>Adicionar aluno</button>
 
             {alunos.map((aluno) =>(
-                <AlunoCard key={aluno.id} aluno={aluno} />
+                <AlunoCard 
+                key={aluno.id}
+                aluno={aluno}
+                onEditar={() => editarAluno(aluno.id)}
+                onExcluir={() => excluirAluno(aluno.id)}
+                />
             ))}
 
         </main>
