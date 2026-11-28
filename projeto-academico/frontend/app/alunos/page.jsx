@@ -2,49 +2,128 @@
 
 import {useState, useEffect} from 'react'
 import AlunoCard from '@/components/AlunoCard';
+import { SERVER_PROPS_EXPORT_ERROR } from 'next/dist/lib/constants';
 
 export default function AlunosPage() {
     const [alunos, setAlunos] = useState([]); //armazena a lista em alunos e set atualiza a lista.
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState("");
+    const [nome, setNome] = useState("");
+    const [cursoId, setCursoId] = useState("");
+    
+    async function buscarAlunos() {
+        const resposta = await fetch("http://localhost:3001/alunos");
+        if (!resposta.ok) {
+            throw new Error("Nao foi possivel buscar os alunos.")
+        }
+        
+        return resposta.json();
+    }
 
     useEffect(() => {
-        async function buscarAlunos() {
-            const resposta = await fetch("http://localhost:3001/alunos");
-            const dados = await resposta.json();
-
-            setAlunos(dados);            
+        async function carregar() {
+            try {
+                setAlunos(await buscarAlunos());
+            } catch (error) {
+                setErro(error.message);
+            } finally {
+                setCarregando(false);
+            }
         }
-
-        buscarAlunos();
+        
+        carregar();
     }, []); //[] indica que o useEffect deve ser executado quano o componente for montado
     //e evita que a requisicao se repita a cada renderizacao
 
-    
+    // POST
     async function adicionarAluno() {
-        const resposta = await fetch("http://localhost:3001/alunos", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({nome, cursoId: Number(cursoId)}),
-        });
-    
-        if (!resposta.ok){
-            throw new Error("Não foi possível adicionar novo Aluno.");
-        }
+        try {
+            const resposta = await fetch("hettp://localhost:3001/alunos", {
+                method: "POST",
+                headers: {"Content-Type": "aplication/json"},
+                body: JSON.stringify({nome, cursoId: Number(cursoId)}),
+            })
+            if (!resposta.ok) {
+                throw new Error("Não foi possível adicionar novo aluno.");
+            }
 
-        const respostaLista = await fetch("http://localhost:3001/alunos");
-        if (!respostaLista.ok) {
-            throw new Error("Não foi possível atualizar a lista de alunos.");
+            setAlunos(await buscarAlunos());
+            setNome("");
+            setCursoId("");
+        } catch (error) {
+            setErro(error.message);
         }
+    }
 
-        setAlunos(await respostaLista.json());
+    // PUT
+    async function editarAluno(id) {
+        try {
+            const resposta = await fetch(`hettp://localhost:3001/alunos/${id}`, {
+                method: "PUT",
+                headers: {"Content-Type": "aplication/json"},
+                body: JSON.stringify({nome, cursoId: Number(cursoId)}),
+            });
+
+            if (!resposta.ok) {
+                throw new Error("nao foi possivel editar aluno.");
+            }
+
+            setAlunos(await buscarAlunos());
+            setNome("");
+            setCursoId("");
+        } catch (error) {
+            setErro(error.message);
+        }
+    }
+
+    // NOVO: DELETE
+    async function excluirAluno(id) {
+        try {
+            const resposta = await fetch(`http://localhost:3001/alunos/${id}`, {
+                method: "DELETE",
+            });
+
+            if (!resposta.ok) {
+                throw new Error("Não foi possível excluir o aluno.");
+            }
+
+            setAlunos(await buscarAlunos());
+        } catch (error) {
+            setErro(error.message);
+        }
+    }
+
+    if (carregando) {
+        return <p>Carregando alunos...</p>;
+    }
+
+    if (erro) {
+        return <p>Erro: {erro}</p>
     }
 
     return (
         <main>
-            <button onClick={adicionarAluno}>Adicionar aluno</button>
 
-            {alunos.map((aluno) => (
-                <AlunoCard key={aluno.id} aluno={aluno}/>
+            <h1>Lista de Alunos</h1>
+
+            <input
+                value = {nome}
+                onChange={(e) = setNome(e.target.value)}
+                placeholder = "Nome"
+            />
+            
+            <input
+                value = {cursoId}
+                onChange = {(e) => setCursoId(e.target.value)}
+                placeholder = "ID do curso"
+            />
+            
+            <button onClick = {adicionaAluno}>Adicionar aluno</button>
+
+            {alunos.map((aluno) =>(
+                <AlunoCard key={aluno.id} aluno={aluno} />
             ))}
+
         </main>
     );
 }
